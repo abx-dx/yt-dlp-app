@@ -1,0 +1,8 @@
+name: Custom FFmpeg Linux ARM64 Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    uses: abx-dx/yt-dlp-app/.github/workflows/build-ffmpeg-linux-arm64.yml@build-infra

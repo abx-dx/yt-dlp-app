@@ -1,11 +1,11 @@
-name: Custom FFmpeg Build
+name: Custom FFmpeg Linux ARM64 Build
 
 on:
   workflow_call:
 
 jobs:
   build-linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
 
     steps:
       - name: Install Build Dependencies
@@ -56,7 +56,7 @@ jobs:
 
           ./configure \
             --target-os=linux \
-            --arch=x86_64 \
+            --arch=aarch64 \
             --disable-everything \
             --disable-doc \
             --disable-debug \
@@ -67,6 +67,7 @@ jobs:
             --enable-ffmpeg \
             --enable-ffprobe \
             --enable-openssl \
+            --pkg-config-flags="--static" \
             --enable-protocol=file,pipe,http,https,tcp,tls,crypto \
             --enable-demuxer=matroska,webm,ogg,mov,image2,image2pipe,mjpeg,webp,ffmetadata,hls \
             --enable-muxer=matroska,ogg,opus,image2,image2pipe,mjpeg,mov,mp4,mp3,webm,ipod \
@@ -77,8 +78,7 @@ jobs:
             --enable-filter=crop,scale,format \
             --enable-swscale \
             --enable-small \
-            --extra-cflags="-Os" \
-            --extra-ldflags="-static"
+            --extra-cflags="-Os"
 
           make -j"$(nproc)"
 
@@ -102,10 +102,10 @@ jobs:
           chmod +x build_bin/ffmpeg build_bin/ffprobe
 
           cd build_bin
-          zip ../ffmpeg-linux-x64.zip ffmpeg ffprobe
+          zip ../ffmpeg-linux-arm64.zip ffmpeg ffprobe
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v6
         with:
-          name: ffmpeg-linux-x64
-          path: ffmpeg-linux-x64.zip
+          name: ffmpeg-linux-arm64
+          path: ffmpeg-linux-arm64.zip

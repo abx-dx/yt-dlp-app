@@ -60,16 +60,12 @@ jobs:
       - name: Configure and Build
         shell: msys2 {0}
         run: |
+          set -Eeuo pipefail
           cd ffmpeg_src
-          echo "===== OPENSSL DETECTION ====="
-          echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH"
-          command -v pkg-config
-          pkg-config --modversion openssl
-          pkg-config --cflags --libs openssl
-          test -f /ucrt64/include/openssl/ssl.h
 
-          if ! ./configure \
+          ./configure \
             --pkg-config=/ucrt64/bin/pkg-config \
+            --pkg-config-flags=--static \
             --target-os=mingw32 \
             --arch=x86_64 \
             --disable-everything \
@@ -92,13 +88,7 @@ jobs:
             --enable-small \
             --extra-cflags="-Os" \
             --extra-ldflags="-static -static-libgcc -static-libstdc++" \
-                --extra-libs="-lcrypt32 -lws2_32 -lgdi32"; then
-            echo "===== OPENSSL CONFIGURE DIAGNOSTICS ====="
-            grep -n -i -A15 -B10 -E "openssl|check_pkg_config|check_lib" ffbuild/config.log || true
-            echo "===== CONFIGURE LOG END ====="
-            tail -n 100 ffbuild/config.log
-            exit 1
-          fi
+            --extra-libs="-lcrypt32 -lws2_32 -lgdi32"
 
           make -j$(nproc)
 
